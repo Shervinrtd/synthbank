@@ -1,7 +1,8 @@
 """Load the Berka source files into PostgreSQL.
 
 Steps: create the schema (sql/01_schema.sql), COPY each source file into
-raw.<table> as text, then cast and decode into core.* (sql/02_load.sql).
+raw.<table> as text, cast and decode into core.* (sql/02_load.sql), then
+create the analytical views (sql/03_views.sql).
 
 Usage:
     python -m synthbank.db --data-dir data/raw
@@ -74,6 +75,7 @@ def load(data_dir: Path, conninfo: str | None = None) -> dict[str, int]:
         for table in TABLES:
             copy_raw(conn, table, find_source_file(data_dir, table))
         run_sql_file(conn, SQL_DIR / "02_load.sql")
+        run_sql_file(conn, SQL_DIR / "03_views.sql")
         core_names = {"order": "payment_order"}
         counts = {}
         for table in TABLES:

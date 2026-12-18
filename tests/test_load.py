@@ -12,7 +12,7 @@ def test_row_counts(loaded_db):
         "card": 1,
         "loan": 2,
         "payment_order": 3,
-        "trans": 4,
+        "trans": 5,
     }
     for table, n in expected.items():
         assert loaded_db.execute(f"SELECT count(*) FROM core.{table}").fetchone()[0] == n, table
