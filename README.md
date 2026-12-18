@@ -6,7 +6,7 @@ relational bank database, catalogs and quality-checks it, trains generative mode
 produce synthetic tables, and measures whether that data is useful and leaks no real
 customers.
 
-> **Status: phase 2 (ingestion to the data lake) done.** Sections below describe only
+> **Status: v1 (phases 0–3: database, ingestion, baseline models and evaluation) done.** Sections below describe only
 > what is built. Results, architecture and cost will be added as each phase is finished
 > and measured.
 
@@ -102,6 +102,62 @@ transactions never arrive late. A real source should use an insert or update tim
 (or change data capture), since a row that arrives late for an already-loaded date
 would be missed.
 
+## Baseline models and evaluation
+
+The modelling table is one row per **loan account** from `core.account_features`
+(682 rows, 26 columns, target `loan_default`). It is split 80/20, stratified on
+default; generators never see the 137 test rows. Every model uses one interface
+(`fit`, `sample`, `save`, `load`) in `src/synthbank/models/`:
+
+- **independent**: each column sampled on its own from the real values. A floor:
+  perfect single columns, no relations between them.
+- **gaussian_copula**: SDV's Gaussian copula with kernel-density marginals (chosen on
+  training-set fidelity: mean KS 0.065 vs 0.201 for the default beta marginals).
+
+`make evaluate` (or `python -m synthbank.evaluation.run`) trains each model with
+seeds 0, 1 and 2, scores it on three axes, and writes
+[`reports/results.md`](reports/results.md):
+
+- **Fidelity**: KS (numeric) and total variation distance (categorical) per column;
+  mean absolute difference of the association matrix (Pearson, Cramér's V, correlation
+  ratio); share of rows breaking a business rule; AUC of a classifier telling real from
+  synthetic rows.
+- **Utility**: train a loan-default classifier on synthetic data, test on the real test
+  set (TSTR), compared with training on real data. Logistic regression is the headline
+  classifier (fixed before the first run); gradient boosting is in the report too.
+  95% CIs come from 1,000 bootstrap resamples of the test set, shared by all models, so
+  "vs real" is a paired difference.
+- **Privacy**: distance to closest record (median synthetic→train distance over
+  median real-test→train distance), exact-copy rate, and a distance-based
+  membership-inference attack.
+
+Results (mean over 3 seeds; KS shows the range across seeds):
+
+| Model | Mean KS ↓ | Mean TVD ↓ | Assoc. diff ↓ | Rule violations ↓ | Detection AUC (→0.5) | TSTR ROC-AUC ↑ (95% CI) | vs real (95% CI) | DCR ratio ↑ | Exact copies | MIA AUC (→0.5) | Fit time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| independent | 0.032 (0.028–0.037) | 0.027 | 0.113 | 99.6% | 0.997 | 0.532 (0.449–0.617) | -0.297 (-0.436–-0.143) | 1.31 | 0.0% | 0.449 | 0.0 s |
+| gaussian_copula | 0.064 (0.063–0.065) | 0.029 | 0.050 | 99.1% | 0.988 | 0.747 (0.620–0.852) | -0.082 (-0.173–+0.021) | 1.19 | 0.0% | 0.461 | 0.8 s |
+| real data (held-out vs train) | 0.058 | 0.050 | 0.068 | 0.0% | 0.474 | 0.829 (0.708–0.934) | — | — | — | — | — |
+
+What this shows:
+
+- **The copula is clearly better than the floor but below real data.** TSTR ROC-AUC
+  0.747 vs 0.532 for independent columns and 0.829 for real data. The gap to real data
+  (−0.082, 95% CI −0.173 to +0.021) is not significant: the test set has only 15
+  defaults, so the intervals are wide.
+- **Neither baseline produces realistic loans.** 99% of synthetic rows break
+  amount = instalment × duration, and a classifier separates real from synthetic rows
+  almost perfectly (AUC ≈ 0.99). Generating the loan amount from the instalment and
+  duration, instead of sampling it, is the obvious next fix.
+- **No sign of leakage** for either baseline: no exact copies, synthetic rows are no
+  closer to training customers than new real customers are (DCR ratio > 1), and the
+  membership attack is at chance (AUC 0.45–0.46). These are empirical tests, not a
+  formal privacy guarantee.
+- Fidelity is measured against the training rows, so the independent sampler, which
+  resamples them column by column, scores best on single columns by construction.
+- The "real data (held-out vs train)" row is the noise floor: two real samples of
+  this size already differ by mean KS 0.058, so the copula's 0.064 is close to it.
+
 ## Run locally
 
 Needs Docker and Python 3.11+.
@@ -112,6 +168,7 @@ make install
 # put the 8 Berka files (*.asc or *.csv) in data/raw/
 make local        # starts Postgres in Docker, creates the schema, loads the data
 make extract      # Postgres -> Parquet in ./lake
+make evaluate     # baselines x 3 seeds -> reports/results.md (about 1 minute)
 make test         # unit, load, constraint and feature-view tests
 pip install -e ".[notebook]"   # to run the exploration notebook
 ```
@@ -120,7 +177,8 @@ pip install -e ".[notebook]"   # to run the exploration notebook
 
 ```
 sql/              schema, typed load, analytical views
-src/synthbank/    Python package: db loader, ingest (extractor + lake); models, evaluation later
+src/synthbank/    Python package: db loader, ingest, features, models, evaluation
+reports/          results table written by make evaluate
 tests/            pytest; tests/fixtures/berka_mini is a 3-row-per-table sample
 notebooks/        SQL exploration
 docs/             design notes, AWS safety

@@ -1,0 +1,358 @@
+{
+  "n_train": 545,
+  "n_test": 137,
+  "n_test_defaults": 15,
+  "models": {
+    "independent": {
+      "per_seed": [
+        {
+          "seed": 0,
+          "fit_seconds": 0.00019579999934649095,
+          "mean_ks": 0.0368903911154032,
+          "mean_tvd": 0.024639580602883352,
+          "worst_columns": {
+            "trans_per_month": 0.057,
+            "account_age_days": 0.055,
+            "district_unemployment_96": 0.053
+          },
+          "assoc_diff": 0.11498575791468992,
+          "rule_violations": 0.9908256880733946,
+          "rule_breakdown": {
+            "amount_ne_payments_x_duration": 0.9908,
+            "duration_not_allowed": 0.0,
+            "non_positive_loan": 0.0,
+            "min_balance_above_mean": 0.0018,
+            "min_balance_above_last": 0.0037,
+            "negative_balance_mismatch": 0.0661,
+            "negative_count": 0.0
+          },
+          "detection_auc": 0.9946334483629324,
+          "dcr_ratio": 1.2904436009757236,
+          "exact_copies": 0.0,
+          "mia_auc": 0.4862805690233897,
+          "syn_default_rate": 0.13211009174311927,
+          "tstr_logreg": {
+            "roc_auc": 0.5218579234972678,
+            "pr_auc": 0.14928484539491044,
+            "f1": 0.1791044776119403
+          },
+          "tstr_boosting": {
+            "roc_auc": 0.5950819672131147,
+            "pr_auc": 0.3391720289759502,
+            "f1": 0.125
+          }
+        },
+        {
+          "seed": 1,
+          "fit_seconds": 0.00020190000032016542,
+          "mean_ks": 0.03167551907291164,
+          "mean_tvd": 0.030930537352555715,
+          "worst_columns": {
+            "district_region": 0.059,
+            "district_avg_salary": 0.057,
+            "has_household_order": 0.055
+          },
+          "assoc_diff": 0.11398021908455296,
+          "rule_violations": 1.0,
+          "rule_breakdown": {
+            "amount_ne_payments_x_duration": 1.0,
+            "duration_not_allowed": 0.0,
+            "non_positive_loan": 0.0,
+            "min_balance_above_mean": 0.0018,
+            "min_balance_above_last": 0.0018,
+            "negative_balance_mismatch": 0.0862,
+            "negative_count": 0.0
+          },
+          "detection_auc": 0.9988014476895885,
+          "dcr_ratio": 1.3050362230918648,
+          "exact_copies": 0.0,
+          "mia_auc": 0.42458308913634185,
+          "syn_default_rate": 0.12110091743119267,
+          "tstr_logreg": {
+            "roc_auc": 0.6158469945355192,
+            "pr_auc": 0.1572040731766311,
+            "f1": 0.27692307692307694
+          },
+          "tstr_boosting": {
+            "roc_auc": 0.46612021857923497,
+            "pr_auc": 0.13415962301443787,
+            "f1": 0.07692307692307693
+          }
+        },
+        {
+          "seed": 2,
+          "fit_seconds": 0.00019769999926211312,
+          "mean_ks": 0.028488652824722367,
+          "mean_tvd": 0.024639580602883366,
+          "worst_columns": {
+            "district_region": 0.066,
+            "monthly_outflow_mean": 0.044,
+            "balance_mean": 0.044
+          },
+          "assoc_diff": 0.11148842458388207,
+          "rule_violations": 0.998165137614679,
+          "rule_breakdown": {
+            "amount_ne_payments_x_duration": 0.9982,
+            "duration_not_allowed": 0.0,
+            "non_positive_loan": 0.0,
+            "min_balance_above_mean": 0.0,
+            "min_balance_above_last": 0.0073,
+            "negative_balance_mismatch": 0.0679,
+            "negative_count": 0.0
+          },
+          "detection_auc": 0.9982358387341133,
+          "dcr_ratio": 1.3233190369116434,
+          "exact_copies": 0.0,
+          "mia_auc": 0.4370504555383878,
+          "syn_default_rate": 0.13394495412844037,
+          "tstr_logreg": {
+            "roc_auc": 0.4655737704918032,
+            "pr_auc": 0.11565731862814446,
+            "f1": 0.14705882352941177
+          },
+          "tstr_boosting": {
+            "roc_auc": 0.5234972677595628,
+            "pr_auc": 0.18240733884133598,
+            "f1": 0.1111111111111111
+          }
+        }
+      ],
+      "tstr": {
+        "logreg": {
+          "roc_auc": 0.5317004433068928,
+          "roc_auc_ci95": [
+            0.448594111570248,
+            0.6165474245253656
+          ],
+          "diff_vs_real": -0.29703373301593206,
+          "diff_vs_real_ci95": [
+            -0.4360167424566116,
+            -0.1427459317585302
+          ],
+          "pr_auc": 0.14071541239989535,
+          "f1": 0.201028792688143,
+          "seed_roc_auc": [
+            0.5218579234972678,
+            0.6158469945355192,
+            0.4655737704918032
+          ]
+        },
+        "boosting": {
+          "roc_auc": 0.5273857725824702,
+          "roc_auc_ci95": [
+            0.4439609509731461,
+            0.6104820261437909
+          ],
+          "diff_vs_real": -0.365758603550379,
+          "diff_vs_real_ci95": [
+            -0.5040663661297852,
+            -0.2273550176894579
+          ],
+          "pr_auc": 0.21857966361057468,
+          "f1": 0.10434472934472934,
+          "seed_roc_auc": [
+            0.5950819672131147,
+            0.46612021857923497,
+            0.5234972677595628
+          ]
+        }
+      }
+    },
+    "gaussian_copula": {
+      "per_seed": [
+        {
+          "seed": 0,
+          "fit_seconds": 5.047482599999057,
+          "mean_ks": 0.06489618541767266,
+          "mean_tvd": 0.030930537352555708,
+          "worst_columns": {
+            "balance_min": 0.25,
+            "n_negative_balance": 0.138,
+            "district_avg_salary": 0.092
+          },
+          "assoc_diff": 0.050046595464399914,
+          "rule_violations": 0.9853211009174312,
+          "rule_breakdown": {
+            "amount_ne_payments_x_duration": 0.9853,
+            "duration_not_allowed": 0.0,
+            "non_positive_loan": 0.0,
+            "min_balance_above_mean": 0.0,
+            "min_balance_above_last": 0.0018,
+            "negative_balance_mismatch": 0.1596,
+            "negative_count": 0.0
+          },
+          "detection_auc": 0.9885464186516287,
+          "dcr_ratio": 1.1983266726517032,
+          "exact_copies": 0.0,
+          "mia_auc": 0.45484575630028234,
+          "syn_default_rate": 0.11743119266055047,
+          "tstr_logreg": {
+            "roc_auc": 0.7076502732240436,
+            "pr_auc": 0.39094202553626234,
+            "f1": 0.3103448275862069
+          },
+          "tstr_boosting": {
+            "roc_auc": 0.5387978142076503,
+            "pr_auc": 0.12156660833693372,
+            "f1": 0.0
+          }
+        },
+        {
+          "seed": 1,
+          "fit_seconds": 0.5597451999983605,
+          "mean_ks": 0.06257846450989861,
+          "mean_tvd": 0.023591087811271293,
+          "worst_columns": {
+            "balance_min": 0.237,
+            "n_negative_balance": 0.13,
+            "district_avg_salary": 0.121
+          },
+          "assoc_diff": 0.05182900154269541,
+          "rule_violations": 0.9926605504587156,
+          "rule_breakdown": {
+            "amount_ne_payments_x_duration": 0.9927,
+            "duration_not_allowed": 0.0,
+            "non_positive_loan": 0.0,
+            "min_balance_above_mean": 0.0,
+            "min_balance_above_last": 0.0128,
+            "negative_balance_mismatch": 0.1853,
+            "negative_count": 0.0
+          },
+          "detection_auc": 0.9887618887299049,
+          "dcr_ratio": 1.19010767723694,
+          "exact_copies": 0.0,
+          "mia_auc": 0.4527678618999414,
+          "syn_default_rate": 0.13211009174311927,
+          "tstr_logreg": {
+            "roc_auc": 0.8043715846994536,
+            "pr_auc": 0.5078032456560996,
+            "f1": 0.34285714285714286
+          },
+          "tstr_boosting": {
+            "roc_auc": 0.6721311475409836,
+            "pr_auc": 0.24863497424467174,
+            "f1": 0.09523809523809523
+          }
+        },
+        {
+          "seed": 2,
+          "fit_seconds": 0.5791879000007611,
+          "mean_ks": 0.0632544664413327,
+          "mean_tvd": 0.03171690694626476,
+          "worst_columns": {
+            "balance_min": 0.253,
+            "n_negative_balance": 0.15,
+            "district_avg_salary": 0.095
+          },
+          "assoc_diff": 0.048473667976849544,
+          "rule_violations": 0.9944954128440368,
+          "rule_breakdown": {
+            "amount_ne_payments_x_duration": 0.9927,
+            "duration_not_allowed": 0.0,
+            "non_positive_loan": 0.0,
+            "min_balance_above_mean": 0.0,
+            "min_balance_above_last": 0.0037,
+            "negative_balance_mismatch": 0.1761,
+            "negative_count": 0.0
+          },
+          "detection_auc": 0.9875566029795471,
+          "dcr_ratio": 1.183736984935337,
+          "exact_copies": 0.0,
+          "mia_auc": 0.47423943737013163,
+          "syn_default_rate": 0.12660550458715597,
+          "tstr_logreg": {
+            "roc_auc": 0.7333333333333334,
+            "pr_auc": 0.2849286057067052,
+            "f1": 0.3
+          },
+          "tstr_boosting": {
+            "roc_auc": 0.5316939890710383,
+            "pr_auc": 0.13049949138952244,
+            "f1": 0.10526315789473684
+          }
+        }
+      ],
+      "tstr": {
+        "logreg": {
+          "roc_auc": 0.7469702142099092,
+          "roc_auc_ci95": [
+            0.6201880178087495,
+            0.8517275470764076
+          ],
+          "diff_vs_real": -0.0817639621129158,
+          "diff_vs_real_ci95": [
+            -0.17260807135095557,
+            0.021138727304777012
+          ],
+          "pr_auc": 0.3945579589663557,
+          "f1": 0.3177339901477833,
+          "seed_roc_auc": [
+            0.7076502732240436,
+            0.8043715846994536,
+            0.7333333333333334
+          ]
+        },
+        "boosting": {
+          "roc_auc": 0.5827193915068449,
+          "roc_auc_ci95": [
+            0.4737574803149607,
+            0.681971846182162
+          ],
+          "diff_vs_real": -0.31042498462600426,
+          "diff_vs_real_ci95": [
+            -0.4117411044240313,
+            -0.22480535999384468
+          ],
+          "pr_auc": 0.16690035799037597,
+          "f1": 0.06683375104427736,
+          "seed_roc_auc": [
+            0.5387978142076503,
+            0.6721311475409836,
+            0.5316939890710383
+          ]
+        }
+      }
+    }
+  },
+  "real": {
+    "logreg": {
+      "roc_auc": 0.8287341763228249,
+      "roc_auc_ci95": [
+        0.7078424546105291,
+        0.9338362950058071
+      ],
+      "pr_auc": 0.5059351140077513,
+      "f1": 0.45
+    },
+    "boosting": {
+      "roc_auc": 0.8931443761328491,
+      "roc_auc_ci95": [
+        0.793637955182073,
+        0.9696129032258065
+      ],
+      "pr_auc": 0.6717478542648321,
+      "f1": 0.5217391304347826
+    }
+  },
+  "real_holdout_fidelity": {
+    "mean_ks": 0.058291244752878654,
+    "mean_tvd": 0.05015545627612861,
+    "worst_columns": {
+      "district_region": 0.121,
+      "loan_duration": 0.11,
+      "district_unemployment_96": 0.083
+    },
+    "assoc_diff": 0.06845726730825327,
+    "rule_violations": 0.0,
+    "rule_breakdown": {
+      "amount_ne_payments_x_duration": 0.0,
+      "duration_not_allowed": 0.0,
+      "non_positive_loan": 0.0,
+      "min_balance_above_mean": 0.0,
+      "min_balance_above_last": 0.0,
+      "negative_balance_mismatch": 0.0,
+      "negative_count": 0.0
+    },
+    "detection_auc": 0.4738664819649422
+  }
+}

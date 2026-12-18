@@ -1,4 +1,4 @@
-.PHONY: install local db-up db-down db-reset load extract test lint fmt
+.PHONY: install local db-up db-down db-reset load extract evaluate test lint fmt
 
 PY ?= python
 
@@ -19,6 +19,9 @@ load: db-up       ## create the schema and load data/raw/*.asc into Postgres
 
 extract:          ## extract Postgres tables to Parquet in ./lake
 	$(PY) -m synthbank.ingest.extract --lake lake
+
+evaluate:         ## train the baselines (3 seeds) and write reports/results.md
+	$(PY) -m synthbank.evaluation.run
 
 local: load       ## everything needed to work locally
 
