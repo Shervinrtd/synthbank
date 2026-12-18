@@ -18,6 +18,11 @@ dev = [
     "pytest-cov>=5",
     "ruff>=0.6",
 ]
+notebook = [
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "jupyterlab>=4",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/synthbank"]
