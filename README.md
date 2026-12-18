@@ -6,7 +6,7 @@ relational bank database, catalogs and quality-checks it, trains generative mode
 produce synthetic tables, and measures whether that data is useful and leaks no real
 customers.
 
-> **Status: phase 1 (relational database) done.** Sections below describe only
+> **Status: phase 2 (ingestion to the data lake) done.** Sections below describe only
 > what is built. Results, architecture and cost will be added as each phase is finished
 > and measured.
 
@@ -65,6 +65,43 @@ SQL (joins, GROUP BY, CTEs, window functions). Main findings:
 - Before the loan, 36% of defaulters had a negative balance at least once, against 0% of
   borrowers who repaid.
 
+## Ingestion to the data lake
+
+`src/synthbank/ingest/extract.py` copies the `core` tables to Parquet in a data lake,
+either a local folder or `s3://bucket/prefix`. Both backends share one small interface
+(`ingest/lake.py`).
+
+```
+raw/<table>/ingest_date=YYYY-MM-DD/part-full.parquet          small tables, daily snapshot
+raw/trans/ingest_date=YYYY-MM-DD/part-<from>_<to>.parquet     transactions, incremental
+_state/watermarks/trans.json                                  last transaction date loaded
+_state/runs/ingest_date=YYYY-MM-DD/<run_at>.json              row counts per run
+```
+
+- **Incremental:** only transactions newer than the watermark are extracted.
+- **Idempotent:** every file name comes from the data it holds, so re-running a day
+  overwrites the same files instead of adding copies. The watermark is saved only after
+  the data file is written, so a run that crashes in between is simply repeated.
+- Column types survive the trip (dates stay dates, money stays `decimal(12,2)`).
+
+Measured on the full dataset, local lake. `--as-of` caps the data at a date, which
+simulates a source that keeps receiving new rows:
+
+| Run | Transactions extracted | Time |
+|---|---:|---:|
+| Initial load, `--as-of 1997-12-31` | 734,043 | 4.4 s |
+| Next day, incremental | 322,277 | 2.1 s |
+| Same day again | 0 | |
+| Total in the lake | 1,056,320, no duplicates | |
+
+The whole lake is 20 MB of Parquet. Tests run the extractor against a local folder and
+against S3 mocked with moto, so CI needs no AWS account.
+
+Known limitation: the watermark is the transaction date, which works because Berka
+transactions never arrive late. A real source should use an insert or update timestamp
+(or change data capture), since a row that arrives late for an already-loaded date
+would be missed.
+
 ## Run locally
 
 Needs Docker and Python 3.11+.
@@ -74,6 +111,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 make install
 # put the 8 Berka files (*.asc or *.csv) in data/raw/
 make local        # starts Postgres in Docker, creates the schema, loads the data
+make extract      # Postgres -> Parquet in ./lake
 make test         # unit, load, constraint and feature-view tests
 pip install -e ".[notebook]"   # to run the exploration notebook
 ```
@@ -82,7 +120,7 @@ pip install -e ".[notebook]"   # to run the exploration notebook
 
 ```
 sql/              schema, typed load, analytical views
-src/synthbank/    Python package (db loader now; ingest, features, models, evaluation later)
+src/synthbank/    Python package: db loader, ingest (extractor + lake); models, evaluation later
 tests/            pytest; tests/fixtures/berka_mini is a 3-row-per-table sample
 notebooks/        SQL exploration
 docs/             design notes, AWS safety

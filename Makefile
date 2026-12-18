@@ -1,4 +1,4 @@
-.PHONY: install local db-up db-down db-reset load test lint fmt
+.PHONY: install local db-up db-down db-reset load extract test lint fmt
 
 PY ?= python
 
@@ -16,6 +16,9 @@ db-reset:         ## stop Postgres and delete its data volume
 
 load: db-up       ## create the schema and load data/raw/*.asc into Postgres
 	$(PY) -m synthbank.db --data-dir data/raw
+
+extract:          ## extract Postgres tables to Parquet in ./lake
+	$(PY) -m synthbank.ingest.extract --lake lake
 
 local: load       ## everything needed to work locally
 

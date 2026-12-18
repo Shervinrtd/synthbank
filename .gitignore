@@ -9,6 +9,8 @@ htmlcov/
 # Source data is downloaded, never committed
 data/raw/*
 !data/raw/.gitkeep
+# Local data lake written by the extractor
+lake/
 # Infra state
 cdk.out/
 .terraform/
