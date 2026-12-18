@@ -44,3 +44,12 @@ def test_codes_translated(loaded_db):
     assert row == ("debit", "remittance_other_bank", "household", "YZ")
     freq = loaded_db.execute("SELECT frequency FROM core.account WHERE account_id = 2").fetchone()
     assert freq == ("weekly",)
+
+
+def test_tests_use_a_separate_database(conninfo):
+    from psycopg.conninfo import conninfo_to_dict
+
+    from synthbank import db
+
+    assert conninfo_to_dict(conninfo)["dbname"].endswith("_test")
+    assert conninfo_to_dict(conninfo)["dbname"] != conninfo_to_dict(db.dsn()).get("dbname")
