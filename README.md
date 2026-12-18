@@ -6,15 +6,29 @@ relational bank database, catalogs and quality-checks it, trains generative mode
 produce synthetic tables, and measures whether that data is useful and leaks no real
 customers.
 
-> **Status: phase 1 (relational database) in progress.** Sections below describe only
+> **Status: phase 1 (relational database) done.** Sections below describe only
 > what is built. Results, architecture and cost will be added as each phase is finished
 > and measured.
 
 ## Dataset
 
 Berka / PKDD'99 Discovery Challenge "financial" dataset: anonymised records of a Czech
-bank from the 1990s, 8 linked tables (district, client, account, disp, card, loan, order,
-trans). Source and licence: _to be recorded when downloaded_.
+bank from the 1990s, 8 linked tables. Source: the
+[CTU Prague Relational Learning Repository](https://relational.fel.cvut.cz/dataset/Financial).
+The files are not committed; put them in `data/raw/`.
+
+Loaded and validated row counts (every row passes all keys and constraints):
+
+| Table | Rows | Holds |
+|---|---:|---|
+| district | 77 | demographics per region |
+| client | 5,369 | customers |
+| account | 4,500 | bank accounts |
+| disp | 5,369 | which client may use which account |
+| card | 892 | cards issued on a disposition |
+| loan | 682 | loans, status A–D (76 defaults, 11.1%) |
+| order (`payment_order`) | 6,471 | standing payment orders |
+| trans | 1,056,320 | transactions, 1993–1998 |
 
 ## Data model
 
@@ -30,7 +44,26 @@ the `core.code_map` table. An unknown code stops the load. Loan status B and D a
 as `is_default`.
 
 Business rules enforced by the schema include: one owner per account, at most one loan per
-account, loan status in A–D, positive amounts, and loan duration in {12, 24, 36, 48, 60}.
+account, loan status in A–D, positive amounts, loan duration in {12, 24, 36, 48, 60}, and
+loan amount = monthly instalment × duration (found in the data, true for all 682 loans).
+
+`sql/03_views.sql` builds `core.account_features`: one row per account (4,500 rows,
+37 columns) with owner, district, transaction-behaviour, standing-order and loan fields.
+It is the table the generative models will learn from. Behavioural features use only
+data from before a reference date (the loan date, or the end of the data for accounts
+without a loan), so nothing that happened after a loan was granted leaks into the default
+label.
+
+## SQL exploration
+
+[`notebooks/01_sql_eda.ipynb`](notebooks/01_sql_eda.ipynb) answers five questions with
+SQL (joins, GROUP BY, CTEs, window functions). Main findings:
+
+- 11.1% of loans default, so accuracy is a misleading metric here.
+- Default rates by region range from 1.6% to 15.8%, but the 95% intervals overlap:
+  there are too few loans per region to show a regional effect.
+- Before the loan, 36% of defaulters had a negative balance at least once, against 0% of
+  borrowers who repaid.
 
 ## Run locally
 
@@ -41,14 +74,16 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 make install
 # put the 8 Berka files (*.asc or *.csv) in data/raw/
 make local        # starts Postgres in Docker, creates the schema, loads the data
-make test         # unit, load and constraint tests
+make test         # unit, load, constraint and feature-view tests
+pip install -e ".[notebook]"   # to run the exploration notebook
 ```
 
 ## Repository layout
 
 ```
-sql/              schema and typed load
+sql/              schema, typed load, analytical views
 src/synthbank/    Python package (db loader now; ingest, features, models, evaluation later)
 tests/            pytest; tests/fixtures/berka_mini is a 3-row-per-table sample
+notebooks/        SQL exploration
 docs/             design notes, AWS safety
 ```
