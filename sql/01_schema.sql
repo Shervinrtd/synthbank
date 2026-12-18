@@ -141,7 +141,9 @@ CREATE TABLE core.loan (
     duration     INTEGER NOT NULL CHECK (duration IN (12, 24, 36, 48, 60)),     -- months
     payments     NUMERIC(10,2) NOT NULL CHECK (payments > 0),                   -- monthly instalment
     status       CHAR(1) NOT NULL CHECK (status IN ('A', 'B', 'C', 'D')),
-    is_default   BOOLEAN GENERATED ALWAYS AS (status IN ('B', 'D')) STORED
+    is_default   BOOLEAN GENERATED ALWAYS AS (status IN ('B', 'D')) STORED,
+    -- Holds for every loan in the source; found in the SQL exploration notebook.
+    CONSTRAINT loan_amount_equals_instalments CHECK (amount = payments * duration)
 );
 
 -- Standing payment orders. k_symbol (purpose) is translated from Czech.
