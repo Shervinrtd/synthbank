@@ -7,35 +7,37 @@ errors = psycopg.errors
 
 LOAN = (
     "INSERT INTO core.loan (loan_id, account_id, granted_date, amount, duration, payments, status) "
-    "VALUES (%s, %s, '1994-01-01', %s, %s, 1000, %s)"
+    "VALUES (%s, %s, '1994-01-01', %s, %s, %s, %s)"
 )
 
 
 def test_loan_with_missing_account_is_rejected(loaded_db):
     with pytest.raises(errors.ForeignKeyViolation):
-        loaded_db.execute(LOAN, (9001, 999_999, 12000, 12, "A"))
+        loaded_db.execute(LOAN, (9001, 999_999, 12000, 12, 1000, "A"))
 
 
+# Each case targets a different rule.
 @pytest.mark.parametrize(
-    ("amount", "duration", "status"),
+    ("amount", "duration", "payments", "status"),
     [
-        (12000, 12, "E"),  # status outside A-D
-        (0, 12, "A"),  # amount must be positive
-        (12000, 18, "A"),
-    ],  # duration not a multiple of 12 up to 60
+        pytest.param(12000, 12, 1000, "E", id="status-outside-A-D"),
+        pytest.param(0, 12, 0, "A", id="amount-not-positive"),
+        pytest.param(18000, 18, 1000, "A", id="duration-not-12-to-60-step-12"),
+        pytest.param(12001, 12, 1000, "A", id="amount-not-payments-x-duration"),
+    ],
 )
-def test_loan_check_constraints(empty_db, amount, duration, status):
+def test_loan_check_constraints(empty_db, amount, duration, payments, status):
     empty_db.execute(
         "INSERT INTO core.district VALUES (1,'d','r',1,0,0,0,0,0,50,1,NULL,1,1,NULL,1)"
     )
     empty_db.execute("INSERT INTO core.account VALUES (1, 1, 'monthly', '1993-01-01')")
     with pytest.raises(errors.CheckViolation):
-        empty_db.execute(LOAN, (1, 1, amount, duration, status))
+        empty_db.execute(LOAN, (1, 1, amount, duration, payments, status))
 
 
 def test_one_loan_per_account(loaded_db):
     with pytest.raises(errors.UniqueViolation):
-        loaded_db.execute(LOAN, (9002, 1, 12000, 12, "C"))
+        loaded_db.execute(LOAN, (9002, 1, 12000, 12, 1000, "C"))
 
 
 def test_one_owner_per_account(loaded_db):
